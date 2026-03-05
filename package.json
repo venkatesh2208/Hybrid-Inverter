@@ -1,0 +1,24 @@
+
+{
+  "name": "wind-turbine-monitor",
+  "version": "1.0.0",
+  "description": "Wind Turbine Monitoring System - Real-time power generation tracking",
+  "main": "api/data.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "wind-turbine",
+    "renewable-energy",
+    "monitoring",
+    "iot",
+    "esp8266"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {},
+  "engines": {
+    "node": ">=18.x"
+  }
+}
