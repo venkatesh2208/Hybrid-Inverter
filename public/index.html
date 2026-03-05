@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wind Turbine Monitor - Live Dashboard</title>
+    <title>Wind Turbine Monitor - Login</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+        
         * {
             margin: 0;
             padding: 0;
@@ -12,280 +14,476 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Rajdhani', sans-serif;
             background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1728 100%);
             color: #e0e6ed;
             min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 255, 157, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 163, 255, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
         }
 
         .container {
-            max-width: 1200px;
-            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 450px;
         }
 
-        .header {
+        .logo {
             text-align: center;
-            margin-bottom: 3rem;
-            padding-bottom: 2rem;
-            border-bottom: 2px solid rgba(0, 255, 157, 0.3);
+            margin-bottom: 2rem;
         }
 
-        h1 {
-            font-size: 3rem;
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #00ff9d 0%, #00a3ff 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(0, 255, 157, 0.4);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(0, 255, 157, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(0, 255, 157, 0.6); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
             background: linear-gradient(135deg, #00ff9d 0%, #00a3ff 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
         }
 
-        .subtitle {
-            color: #8b95a8;
-            font-size: 1.2rem;
+        .form-container {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 149, 168, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
         }
 
-        .metrics {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
+        .form-header {
+            text-align: center;
             margin-bottom: 2rem;
         }
 
-        .metric-card {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(139, 149, 168, 0.2);
-            border-radius: 16px;
-            padding: 2rem;
+        .form-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #00ff9d;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: #8b95a8;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            color: #8b95a8;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(10, 14, 39, 0.5);
+            border: 1px solid rgba(139, 149, 168, 0.3);
+            border-radius: 10px;
+            color: #e0e6ed;
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
             transition: all 0.3s ease;
         }
 
-        .metric-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(0, 255, 157, 0.4);
-            box-shadow: 0 8px 30px rgba(0, 255, 157, 0.15);
+        .form-input:focus {
+            outline: none;
+            border-color: #00ff9d;
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.2);
+            background: rgba(10, 14, 39, 0.7);
         }
 
-        .metric-label {
-            color: #8b95a8;
-            font-size: 0.9rem;
+        .form-input::placeholder {
+            color: #5a6478;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #00ff9d 0%, #00a3ff 100%);
+            border: none;
+            border-radius: 10px;
+            color: #0a0e27;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 255, 157, 0.3);
         }
 
-        .metric-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: #00ff9d;
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(0, 255, 157, 0.5);
         }
 
-        .metric-unit {
-            font-size: 1rem;
-            color: #8b95a8;
-            margin-left: 0.3rem;
+        .btn:active {
+            transform: translateY(0);
         }
 
-        .status {
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-toggle {
             text-align: center;
-            padding: 1rem;
-            background: rgba(0, 255, 157, 0.1);
-            border: 1px solid #00ff9d;
-            border-radius: 12px;
-            margin-bottom: 2rem;
+            margin-top: 1.5rem;
+            color: #8b95a8;
         }
 
-        .status-dot {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            background: #00ff9d;
-            border-radius: 50%;
-            margin-right: 0.5rem;
-            animation: blink 2s infinite;
+        .form-toggle a {
+            color: #00ff9d;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
         }
 
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
-        }
-
-        .api-info {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(0, 163, 255, 0.3);
-            border-radius: 16px;
-            padding: 2rem;
-            margin-top: 2rem;
-        }
-
-        .api-info h2 {
+        .form-toggle a:hover {
             color: #00a3ff;
-            margin-bottom: 1rem;
         }
 
-        .api-info code {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            display: block;
-            margin: 0.5rem 0;
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 157, 0.1);
+            border: 1px solid rgba(0, 255, 157, 0.3);
             color: #00ff9d;
-            font-family: 'Courier New', monospace;
-            overflow-x: auto;
         }
 
-        .instructions {
-            background: rgba(255, 193, 7, 0.1);
-            border-left: 4px solid #ffc107;
-            padding: 1.5rem;
-            margin-top: 2rem;
-            border-radius: 8px;
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
         }
 
-        .instructions h3 {
-            color: #ffc107;
-            margin-bottom: 1rem;
+        .hidden {
+            display: none;
         }
 
-        .instructions ol {
-            padding-left: 1.5rem;
-            line-height: 1.8;
-        }
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
 
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: #8b95a8;
+            .form-container {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1>🌬️ Wind Turbine Monitor</h1>
-            <p class="subtitle">Real-time Energy Analytics Dashboard</p>
+        <div class="logo">
+            <div class="logo-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0a0e27" stroke-width="2.5">
+                    <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+                </svg>
+            </div>
+            <div class="logo-text">WIND MONITOR</div>
         </div>
 
-        <div class="status" id="status">
-            <span class="status-dot"></span>
-            <span id="statusText">Waiting for data...</span>
-        </div>
-
-        <div class="metrics" id="metrics">
-            <div class="metric-card">
-                <div class="metric-label">Input Power</div>
-                <div class="metric-value">
-                    <span id="inputPower">--</span>
-                    <span class="metric-unit">W</span>
-                </div>
+        <!-- Login Form -->
+        <div id="loginForm" class="form-container">
+            <div class="form-header">
+                <h2 class="form-title">Welcome Back</h2>
+                <p class="form-subtitle">Login to view your turbine data</p>
             </div>
 
-            <div class="metric-card">
-                <div class="metric-label">Output Power</div>
-                <div class="metric-value">
-                    <span id="outputPower">--</span>
-                    <span class="metric-unit">W</span>
-                </div>
-            </div>
+            <div id="loginAlert" class="alert"></div>
 
-            <div class="metric-card">
-                <div class="metric-label">Wind Speed</div>
-                <div class="metric-value">
-                    <span id="windSpeed">--</span>
-                    <span class="metric-unit">m/s</span>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="Enter your username" required>
                 </div>
-            </div>
 
-            <div class="metric-card">
-                <div class="metric-label">Temperature</div>
-                <div class="metric-value">
-                    <span id="temperature">--</span>
-                    <span class="metric-unit">°C</span>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
                 </div>
-            </div>
 
-            <div class="metric-card">
-                <div class="metric-label">Humidity</div>
-                <div class="metric-value">
-                    <span id="humidity">--</span>
-                    <span class="metric-unit">%</span>
-                </div>
-            </div>
+                <button type="submit" class="btn" id="loginBtn">Login</button>
+            </form>
 
-            <div class="metric-card">
-                <div class="metric-label">Carbon Saved</div>
-                <div class="metric-value">
-                    <span id="carbonSaved">--</span>
-                    <span class="metric-unit">kg</span>
-                </div>
+            <div class="form-toggle">
+                Don't have an account? <a href="#" onclick="showRegisterForm()">Register here</a>
             </div>
         </div>
 
-        <div class="api-info">
-            <h2>📡 API Endpoints</h2>
-            <p><strong>GET data:</strong></p>
-            <code id="getEndpoint">GET https://your-project.vercel.app/api/data</code>
-            
-            <p style="margin-top: 1rem;"><strong>POST data (from ESP8266):</strong></p>
-            <code id="postEndpoint">POST https://your-project.vercel.app/api/data</code>
-            
-            <p style="margin-top: 1rem;"><strong>Last Update:</strong> <span id="lastUpdate">Never</span></p>
-        </div>
+        <!-- Register Form -->
+        <div id="registerForm" class="form-container hidden">
+            <div class="form-header">
+                <h2 class="form-title">Create Account</h2>
+                <p class="form-subtitle">Register your wind turbine location</p>
+            </div>
 
-        <div class="instructions">
-            <h3>🚀 Next Steps:</h3>
-            <ol>
-                <li>Copy the API endpoint URL above</li>
-                <li>Update your ESP8266 code with this URL</li>
-                <li>Upload the code to your ESP8266</li>
-                <li>This dashboard will automatically update with real-time data!</li>
-            </ol>
+            <div id="registerAlert" class="alert"></div>
+
+            <form onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="regUsername" class="form-input" placeholder="Choose a username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="regEmail" class="form-input" placeholder="your@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="Create a password" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Home Address (Turbine Location)</label>
+                    <input type="text" id="regAddress" class="form-input" placeholder="Street address" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">City</label>
+                        <input type="text" id="regCity" class="form-input" placeholder="City" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">State</label>
+                        <input type="text" id="regState" class="form-input" placeholder="State" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">PIN Code</label>
+                    <input type="text" id="regPincode" class="form-input" placeholder="6-digit PIN code" required pattern="[0-9]{6}">
+                </div>
+
+                <button type="submit" class="btn" id="registerBtn">Create Account</button>
+            </form>
+
+            <div class="form-toggle">
+                Already have an account? <a href="#" onclick="showLoginForm()">Login here</a>
+            </div>
         </div>
     </div>
 
     <script>
-        // Get current URL and update API endpoints
-        const currentUrl = window.location.origin;
-        document.getElementById('getEndpoint').textContent = `GET ${currentUrl}/api/data`;
-        document.getElementById('postEndpoint').textContent = `POST ${currentUrl}/api/data`;
+        const API_URL = window.location.origin;
 
-        // Fetch and display data
-        async function fetchData() {
+        function showLoginForm() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+        }
+
+        function showRegisterForm() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+
             try {
-                const response = await fetch('/api/data');
-                const result = await response.json();
-                
-                if (result.success && result.data) {
-                    const data = result.data.currentData;
+                const response = await fetch(`${API_URL}/api/auth`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'login',
+                        username,
+                        password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save session token
+                    localStorage.setItem('sessionToken', data.sessionToken);
+                    localStorage.setItem('user', JSON.stringify(data.user));
                     
-                    // Update metrics
-                    document.getElementById('inputPower').textContent = data.inputPower.toFixed(1);
-                    document.getElementById('outputPower').textContent = data.outputPower.toFixed(1);
-                    document.getElementById('windSpeed').textContent = data.windSpeed.toFixed(1);
-                    document.getElementById('temperature').textContent = data.temperature.toFixed(1);
-                    document.getElementById('humidity').textContent = data.humidity.toFixed(0);
-                    document.getElementById('carbonSaved').textContent = data.carbonSaved.toFixed(2);
+                    showAlert('loginAlert', 'Login successful! Redirecting...', 'success');
                     
-                    // Update status
-                    const timeSinceUpdate = Date.now() - data.timestamp;
-                    if (timeSinceUpdate < 10000) {
-                        document.getElementById('statusText').textContent = 'Live - Receiving Data';
-                    } else {
-                        document.getElementById('statusText').textContent = `Last update: ${Math.floor(timeSinceUpdate / 1000)}s ago`;
-                    }
-                    
-                    // Update last update time
-                    document.getElementById('lastUpdate').textContent = new Date(data.timestamp).toLocaleString();
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1000);
+                } else {
+                    showAlert('loginAlert', data.error || 'Login failed', 'error');
                 }
             } catch (error) {
-                console.error('Error fetching data:', error);
-                document.getElementById('statusText').textContent = 'Connection Error';
+                showAlert('loginAlert', 'Connection error. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Login';
             }
         }
 
-        // Fetch data every 3 seconds
-        setInterval(fetchData, 3000);
-        fetchData(); // Initial fetch
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const address = document.getElementById('regAddress').value;
+            const city = document.getElementById('regCity').value;
+            const state = document.getElementById('regState').value;
+            const pincode = document.getElementById('regPincode').value;
+            const btn = document.getElementById('registerBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Creating Account...';
+
+            try {
+                const response = await fetch(`${API_URL}/api/auth`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'register',
+                        username,
+                        email,
+                        password,
+                        address,
+                        city,
+                        state,
+                        pincode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Save session token
+                    localStorage.setItem('sessionToken', data.sessionToken);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    showAlert('registerAlert', 'Account created successfully! Redirecting...', 'success');
+                    
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1000);
+                } else {
+                    showAlert('registerAlert', data.error || 'Registration failed', 'error');
+                }
+            } catch (error) {
+                showAlert('registerAlert', 'Connection error. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Create Account';
+            }
+        }
+
+        // Check if already logged in
+        window.addEventListener('DOMContentLoaded', () => {
+            const sessionToken = localStorage.getItem('sessionToken');
+            if (sessionToken) {
+                // Verify session and redirect to dashboard
+                fetch(`${API_URL}/api/auth`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        action: 'verify',
+                        sessionToken
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '/dashboard.html';
+                    }
+                })
+                .catch(() => {
+                    // Session invalid, stay on login page
+                });
+            }
+        });
     </script>
 </body>
 </html>
