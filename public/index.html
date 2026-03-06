@@ -13,6 +13,11 @@
             box-sizing: border-box;
         }
 
+        html {
+            overflow-y: scroll; /* FIXED: Allow vertical scrolling */
+            scroll-behavior: smooth;
+        }
+
         body {
             font-family: 'Rajdhani', sans-serif;
             background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1728 100%);
@@ -21,9 +26,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
+            padding: 2rem 1rem; /* FIXED: Added horizontal padding */
             position: relative;
-            overflow: hidden;
         }
 
         body::before {
@@ -45,6 +49,7 @@
             z-index: 1;
             width: 100%;
             max-width: 450px;
+            margin: auto;
         }
 
         .logo {
@@ -88,6 +93,7 @@
             border-radius: 20px;
             padding: 2.5rem;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            margin-bottom: 2rem; /* FIXED: Space at bottom */
         }
 
         .form-header {
@@ -188,6 +194,7 @@
             text-decoration: none;
             font-weight: 600;
             transition: color 0.3s ease;
+            cursor: pointer;
         }
 
         .form-toggle a:hover {
@@ -224,7 +231,12 @@
             display: none;
         }
 
+        /* FIXED: Better mobile responsiveness */
         @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
             .form-row {
                 grid-template-columns: 1fr;
             }
@@ -232,6 +244,27 @@
             .form-container {
                 padding: 1.5rem;
             }
+
+            .logo-text {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Debug indicator */
+        .debug-info {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            text-align: center;
+            display: none;
+        }
+
+        .debug-info.show {
+            display: block;
         }
     </style>
 </head>
@@ -244,6 +277,11 @@
                 </svg>
             </div>
             <div class="logo-text">WIND MONITOR</div>
+        </div>
+
+        <!-- Debug Info -->
+        <div id="debugInfo" class="debug-info">
+            Testing connection to API...
         </div>
 
         <!-- Login Form -->
@@ -270,7 +308,7 @@
             </form>
 
             <div class="form-toggle">
-                Don't have an account? <a href="#" onclick="showRegisterForm()">Register here</a>
+                Don't have an account? <a onclick="showRegisterForm()">Register here</a>
             </div>
         </div>
 
@@ -296,7 +334,7 @@
 
                 <div class="form-group">
                     <label class="form-label">Password</label>
-                    <input type="password" id="regPassword" class="form-input" placeholder="Create a password" required minlength="6">
+                    <input type="password" id="regPassword" class="form-input" placeholder="Create a password (min 6 characters)" required minlength="6">
                 </div>
 
                 <div class="form-group">
@@ -325,22 +363,25 @@
             </form>
 
             <div class="form-toggle">
-                Already have an account? <a href="#" onclick="showLoginForm()">Login here</a>
+                Already have an account? <a onclick="showLoginForm()">Login here</a>
             </div>
         </div>
     </div>
 
     <script>
         const API_URL = window.location.origin;
+        let debugMode = true; // Set to false in production
 
         function showLoginForm() {
             document.getElementById('loginForm').classList.remove('hidden');
             document.getElementById('registerForm').classList.add('hidden');
+            window.scrollTo(0, 0);
         }
 
         function showRegisterForm() {
             document.getElementById('loginForm').classList.add('hidden');
             document.getElementById('registerForm').classList.remove('hidden');
+            window.scrollTo(0, 0);
         }
 
         function showAlert(elementId, message, type) {
@@ -349,22 +390,37 @@
             alert.className = `alert alert-${type}`;
             alert.style.display = 'block';
             
+            // Scroll to alert
+            alert.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
             setTimeout(() => {
                 alert.style.display = 'none';
-            }, 5000);
+            }, 8000);
+        }
+
+        function showDebug(message, isError = false) {
+            if (!debugMode) return;
+            const debug = document.getElementById('debugInfo');
+            debug.textContent = message;
+            debug.style.color = isError ? '#ef4444' : '#ffc107';
+            debug.classList.add('show');
+            console.log('[DEBUG]', message);
         }
 
         async function handleLogin(event) {
             event.preventDefault();
             
-            const username = document.getElementById('loginUsername').value;
+            const username = document.getElementById('loginUsername').value.trim();
             const password = document.getElementById('loginPassword').value;
             const btn = document.getElementById('loginBtn');
 
             btn.disabled = true;
             btn.textContent = 'Logging in...';
+            showDebug('Attempting login...');
 
             try {
+                showDebug(`Sending login request to ${API_URL}/api/auth`);
+                
                 const response = await fetch(`${API_URL}/api/auth`, {
                     method: 'POST',
                     headers: {
@@ -377,7 +433,9 @@
                     })
                 });
 
+                showDebug(`Response status: ${response.status}`);
                 const data = await response.json();
+                showDebug(`Response data: ${JSON.stringify(data)}`);
 
                 if (data.success) {
                     // Save session token
@@ -385,16 +443,20 @@
                     localStorage.setItem('user', JSON.stringify(data.user));
                     
                     showAlert('loginAlert', 'Login successful! Redirecting...', 'success');
+                    showDebug('Login successful! Redirecting to dashboard...');
                     
                     // Redirect to dashboard
                     setTimeout(() => {
                         window.location.href = '/dashboard.html';
                     }, 1000);
                 } else {
-                    showAlert('loginAlert', data.error || 'Login failed', 'error');
+                    showAlert('loginAlert', data.error || 'Login failed. Please check your credentials.', 'error');
+                    showDebug(`Login failed: ${data.error}`, true);
                 }
             } catch (error) {
-                showAlert('loginAlert', 'Connection error. Please try again.', 'error');
+                console.error('Login error:', error);
+                showAlert('loginAlert', `Connection error: ${error.message}. Make sure the API is deployed.`, 'error');
+                showDebug(`Error: ${error.message}`, true);
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Login';
@@ -404,19 +466,22 @@
         async function handleRegister(event) {
             event.preventDefault();
             
-            const username = document.getElementById('regUsername').value;
-            const email = document.getElementById('regEmail').value;
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
             const password = document.getElementById('regPassword').value;
-            const address = document.getElementById('regAddress').value;
-            const city = document.getElementById('regCity').value;
-            const state = document.getElementById('regState').value;
-            const pincode = document.getElementById('regPincode').value;
+            const address = document.getElementById('regAddress').value.trim();
+            const city = document.getElementById('regCity').value.trim();
+            const state = document.getElementById('regState').value.trim();
+            const pincode = document.getElementById('regPincode').value.trim();
             const btn = document.getElementById('registerBtn');
 
             btn.disabled = true;
             btn.textContent = 'Creating Account...';
+            showDebug('Attempting registration...');
 
             try {
+                showDebug(`Sending registration to ${API_URL}/api/auth`);
+                
                 const response = await fetch(`${API_URL}/api/auth`, {
                     method: 'POST',
                     headers: {
@@ -434,7 +499,9 @@
                     })
                 });
 
+                showDebug(`Response status: ${response.status}`);
                 const data = await response.json();
+                showDebug(`Response data: ${JSON.stringify(data)}`);
 
                 if (data.success) {
                     // Save session token
@@ -442,46 +509,75 @@
                     localStorage.setItem('user', JSON.stringify(data.user));
                     
                     showAlert('registerAlert', 'Account created successfully! Redirecting...', 'success');
+                    showDebug('Registration successful! Redirecting to dashboard...');
                     
                     // Redirect to dashboard
                     setTimeout(() => {
                         window.location.href = '/dashboard.html';
-                    }, 1000);
+                    }, 1500);
                 } else {
-                    showAlert('registerAlert', data.error || 'Registration failed', 'error');
+                    showAlert('registerAlert', data.error || 'Registration failed. Please try again.', 'error');
+                    showDebug(`Registration failed: ${data.error}`, true);
                 }
             } catch (error) {
-                showAlert('registerAlert', 'Connection error. Please try again.', 'error');
+                console.error('Registration error:', error);
+                showAlert('registerAlert', `Connection error: ${error.message}. Make sure the API is deployed to Vercel.`, 'error');
+                showDebug(`Error: ${error.message}`, true);
             } finally {
                 btn.disabled = false;
                 btn.textContent = 'Create Account';
             }
         }
 
-        // Check if already logged in
-        window.addEventListener('DOMContentLoaded', () => {
+        // Check API connectivity on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Check if already logged in
             const sessionToken = localStorage.getItem('sessionToken');
             if (sessionToken) {
-                // Verify session and redirect to dashboard
-                fetch(`${API_URL}/api/auth`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        action: 'verify',
-                        sessionToken
-                    })
-                })
-                .then(res => res.json())
-                .then(data => {
+                showDebug('Found existing session, verifying...');
+                
+                try {
+                    const response = await fetch(`${API_URL}/api/auth`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            action: 'verify',
+                            sessionToken
+                        })
+                    });
+                    
+                    const data = await response.json();
                     if (data.success) {
+                        showDebug('Session valid, redirecting to dashboard...');
                         window.location.href = '/dashboard.html';
+                        return;
+                    } else {
+                        showDebug('Session expired, clearing...');
+                        localStorage.removeItem('sessionToken');
+                        localStorage.removeItem('user');
                     }
-                })
-                .catch(() => {
-                    // Session invalid, stay on login page
+                } catch (error) {
+                    showDebug(`Session check failed: ${error.message}`, true);
+                }
+            }
+
+            // Test API connectivity
+            showDebug('Testing API connectivity...');
+            try {
+                const response = await fetch(`${API_URL}/api/auth`, {
+                    method: 'GET'
                 });
+                const data = await response.json();
+                showDebug(`API connected! ${data.totalUsers || 0} users registered.`);
+                
+                // Hide debug after 3 seconds if successful
+                setTimeout(() => {
+                    document.getElementById('debugInfo').classList.remove('show');
+                }, 3000);
+            } catch (error) {
+                showDebug(`⚠️ API not responding. Make sure you've deployed to Vercel! Error: ${error.message}`, true);
             }
         });
     </script>

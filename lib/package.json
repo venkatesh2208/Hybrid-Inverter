@@ -1,0 +1,30 @@
+{
+  "name": "wind-turbine-monitor",
+  "version": "2.0.0",
+  "description": "Multi-user wind turbine monitoring system with Neon database",
+  "type": "module",
+  "main": "api/auth.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "init-db": "node scripts/init-db.js",
+    "deploy": "vercel --prod"
+  },
+  "keywords": [
+    "wind-turbine",
+    "renewable-energy",
+    "monitoring",
+    "iot",
+    "esp8266",
+    "neon",
+    "postgresql"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.9.0"
+  },
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18.x"
+  }
+}
